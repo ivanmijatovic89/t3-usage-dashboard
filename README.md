@@ -8,6 +8,13 @@ It can also show a SuperGrok (Grok Bot) weekly limit, which T3 Code can't read (
 
 Not affiliated with T3 Code, Anthropic, OpenAI, xAI or Cursor.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img alt="The usage dashboard: one row per subscription on a 7-day timeline" src="docs/screenshot-light.png">
+</picture>
+
+<sub>Screenshots use made-up machine names and emails.</sub>
+
 ## The page
 
 The timeline shows 7 days, starting today. Each row has:
@@ -19,7 +26,13 @@ The timeline shows 7 days, starting today. Each row has:
 - **Red line:** now.
 - **Summary:** the column after the last day lists the numbers. It shows used or remaining %, how long until each reset, and the reset time.
 
-Hover a row to see all of its numbers in one card. The settings at the top are remembered in the browser:
+Hover a row to see all of its numbers in one card.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-tooltip-dark.png">
+  <img alt="Hovering a row shows all of its limits in one card" src="docs/screenshot-tooltip-light.png">
+</picture>
+ The settings at the top are remembered in the browser:
 
 - row names (machine, email, or both)
 - used or remaining
