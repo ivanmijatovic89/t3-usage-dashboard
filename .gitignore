@@ -1,0 +1,5 @@
+# your own machines, and what the dashboard collects
+config.json
+data/
+logs/
+.DS_Store

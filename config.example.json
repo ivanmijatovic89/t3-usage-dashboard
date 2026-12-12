@@ -1,0 +1,20 @@
+{
+  "outputFile": "data/usage.json",
+  "refreshHours": 4,
+  "machines": [
+    {
+      "id": "laptop",
+      "name": "Laptop",
+      "ssh": null,
+      "wsHost": "127.0.0.1",
+      "t3": "~/.local/bin/t3"
+    },
+    {
+      "id": "server-1",
+      "name": "Server 1",
+      "ssh": "server-1",
+      "wsHost": "100.64.0.1",
+      "t3": "~/.local/bin/t3"
+    }
+  ]
+}
