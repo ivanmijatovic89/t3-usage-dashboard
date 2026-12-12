@@ -6,8 +6,9 @@
 //   3. delete the key and read T3's provider cache files
 // The result for all machines is written to one JSON file (config.outputFile).
 // A machine that cannot be reached keeps its previous data, marked stale.
+// Machines with "grok": true also get their SuperGrok weekly usage (see readGrok).
 
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -132,7 +133,75 @@ function toAccount(driver, data) {
   };
 }
 
+// SuperGrok (Grok Bot's subscription): T3 can't read it, so ask Cursor's server directly,
+// the same internal call Grok Bot makes (GetSandUsageStatus). It uses the Grok Build CLI's
+// sign-in from the macOS Keychain (same account as Grok Bot). Read-only; the login is
+// never written anywhere. Only for the machine the collector runs on.
+const GROK_URL = 'https://api2.cursor.sh/aiserver.v1.DashboardService/GetSandUsageStatus';
+
+function keychainLogin() {
+  return new Promise((resolve, reject) => {
+    execFile('/usr/bin/security', ['find-generic-password', '-s', 'cursor-access-token', '-a', 'cursor-user', '-w'],
+      { timeout: 15_000 }, (err, stdout) => {
+        if (err || !stdout.trim()) reject(new Error('Grok Build is not signed in (run "agent login" in Terminal)'));
+        else resolve(stdout.trim());
+      });
+  });
+}
+
+async function readGrok(machine, previousAccount) {
+  const checkedAt = new Date().toISOString();
+  try {
+    const login = await keychainLogin();
+    const res = await fetch(GROK_URL, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${login}`, 'content-type': 'application/json', 'connect-protocol-version': '1' },
+      body: '{}',
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (res.status === 401 || res.status === 403) throw new Error('Grok Build sign-in expired (run "agent login" in Terminal)');
+    if (!res.ok) throw new Error(`Grok server answered HTTP ${res.status}`);
+    const u = await res.json();
+    const start = Date.parse(u.currentPeriodStart);
+    const end = Date.parse(u.nextResetTimestampUtc);
+    if (!Number.isFinite(u.usagePercent) || !Number.isFinite(end)) throw new Error('Grok server sent no weekly usage');
+    let email = null;
+    try {
+      email = JSON.parse(fs.readFileSync(path.join(process.env.HOME, '.cursor', 'cli-config.json'), 'utf8')).authInfo?.email ?? null;
+    } catch { /* no email, fine */ }
+    log(machine, `grok: ${u.usagePercent.toFixed(1)}% used`);
+    return {
+      driver: 'grok',
+      provider: 'Grok',
+      plan: u.grokPlanLabel ?? null,
+      email,
+      signedIn: true,
+      checkedAt,
+      windows: [{
+        id: 'weekly', kind: 'weekly', label: 'Weekly',
+        usedPercent: u.usagePercent,
+        resetsAt: new Date(end).toISOString(),
+        windowDurationMins: Number.isFinite(start) && end > start ? Math.round((end - start) / 6e4) : 10080,
+      }],
+      resetCredits: null,
+    };
+  } catch (e) {
+    log(machine, `grok failed: ${e.message}`);
+    // keep the last numbers we had, marked as old
+    return previousAccount ? { ...previousAccount, error: e.message } : null;
+  }
+}
+
 async function collect(machine, previous) {
+  const result = await collectT3(machine, previous);
+  if (machine.grok && !machine.ssh) {
+    const grok = await readGrok(machine, previous?.accounts?.find((a) => a.driver === 'grok'));
+    result.accounts = [...result.accounts.filter((a) => a.driver !== 'grok'), ...(grok ? [grok] : [])];
+  }
+  return result;
+}
+
+async function collectT3(machine, previous) {
   const base = { id: machine.id, name: machine.name, collectedAt: new Date().toISOString() };
   let key = null;
   let refreshError = null;
