@@ -1,6 +1,6 @@
 # T3 usage dashboard
 
-A web page that shows the usage limits of every Claude and Codex subscription you use through [T3 Code](https://github.com/pingdotgg/t3code), across several Macs, on one 7-day timeline.
+A web page that shows the usage limits of every Claude and Codex subscription you use through [T3 Code](https://github.com/pingdotgg/t3code), across several Macs, on one timeline of the coming week.
 
 Each subscription is one row. You can see at a glance when each limit resets and how much of it is used.
 
@@ -8,37 +8,49 @@ It can also show a SuperGrok (Grok Bot) weekly limit, which T3 Code can't read (
 
 Not affiliated with T3 Code, Anthropic, OpenAI, xAI or Cursor.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img alt="The usage dashboard: one row per subscription on a 7-day timeline" src="docs/screenshot-light.png">
-</picture>
+![The usage dashboard: one row per subscription on a timeline of the coming week](docs/screenshot-light.png)
 
 <sub>Screenshots use made-up machine names and emails.</sub>
 
 ## The page
 
-The timeline shows 7 days, starting today. Each row has:
+The timeline shows today and the next 7 days, so every weekly reset is on it. Each row has:
 
 - **Weekly bar:** it ends on the day the weekly limit resets, and the strong color shows how much is used.
 - **Session block:** the small block above the bar is the current 5-hour session.
 - **Model line:** the thin line under a Claude row is a model-specific weekly limit, such as Fable.
-- **Dashed bars:** the weeks after the next reset.
+- **Dashed boxes:** the end of last week (when this week started today) and the weeks after the next reset.
 - **Red line:** now.
 - **Summary:** the column after the last day lists the numbers. It shows used or remaining %, how long until each reset, and the reset time.
 
 Hover a row to see all of its numbers in one card.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-tooltip-dark.png">
-  <img alt="Hovering a row shows all of its limits in one card" src="docs/screenshot-tooltip-light.png">
-</picture>
- The settings at the top are remembered in the browser:
+![Hovering a row shows all of its limits in one card](docs/screenshot-tooltip-light.png)
 
-- row names (machine, email, or both)
-- used or remaining
-- the "time gone" marker
-- colors: each provider's brand color, or one color of your choice for all rows (the logos keep their own colors)
-- light or dark theme
+The settings at the top are remembered in the browser:
+
+- **Rows:** name each row by machine, email, or both.
+- **Show:** used or remaining. With remaining, the bars read like a fuel gauge.
+- **Limits:** which limits the bars and the summary show: the 5-hour session, the weekly limit, Fable. The card on hover always shows all of them.
+- **Time gone:** a line in each weekly bar for how much of the week has passed.
+- **Colors:** each provider's brand color, or one calm color for all rows. The logos keep their own colors.
+- **Sort:** by machine, the week that resets first on top, or your own order (drag a row by its name).
+- **Alerts:** off, or shown as pop-ups, a strip above the timeline, or marks in the rows. A switch for each kind of alert decides what you hear about.
+- **Theme:** the sun and moon button switches light and dark.
+
+### Alerts
+
+The alerts look at how fast each limit is being used this week. The pace counts only after the first 12 hours of a week, so one busy evening doesn't set off alarms.
+
+- **Will go unused:** two days or less to the reset, and 40% or more would be left at this pace. It says how much to use per day, or per hour, to use it all.
+- **Runs out early:** at this pace a limit is empty before it resets. It says how much per day keeps it going, and which account of the same kind has the most room.
+- **Almost empty:** 90% or more of a weekly limit is used.
+- **Session almost full:** 80% or more of a 5-hour session is used.
+- **Use this one first:** with several accounts of one kind, the one that resets a day or more before the others.
+- **Fresh week:** a weekly limit reset in the last 6 hours (off by default).
+- **Numbers may be old:** a machine or account couldn't be refreshed.
+
+Closing an alert hides it until something changes: it gets more urgent, or a new week starts.
 
 ## How it works
 

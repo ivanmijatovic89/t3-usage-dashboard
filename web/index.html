@@ -14,6 +14,8 @@
     --codex: #1a1a1a; --codex-tint: #e3e2df; --codex-deep: #000000;
     --grok: #6b6b73; --grok-tint: #e9e9ec; --grok-deep: #3a3a40;
     --logo-claude: #d97757; --logo-codex: #1a1a1a; --logo-grok: #4a4a52;
+    --al-high: #c8452f; --al-mid: #c98a12; --al-low: #8d8a84;
+    --days: 8;
     color-scheme: light;
   }
   :root[data-theme="dark"] {
@@ -25,6 +27,7 @@
     --codex: #ececec; --codex-tint: #3a3a38; --codex-deep: #ffffff;
     --grok: #a3a3ad; --grok-tint: #2e2e33; --grok-deep: #d4d4dc;
     --logo-claude: #e2876a; --logo-codex: #ececec; --logo-grok: #d4d4dc;
+    --al-high: #ff7a66; --al-mid: #e8b03c; --al-low: #8f8d87;
     color-scheme: dark;
   }
   html { font-size: clamp(14px, 0.45vw + 8.5px, 24px); }
@@ -51,20 +54,16 @@
 
   .settings { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: center; font-size: 0.8125rem; color: var(--muted); }
   .setting { display: flex; align-items: center; gap: 0.5rem; }
-  .colors-pick { position: relative; }
-  .one-dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.35rem; vertical-align: -0.02rem; }
-  .chev { width: 0.55rem; height: 0.35rem; margin-left: 0.35rem; vertical-align: 0.1rem; opacity: 0.7; }
-  .swatches {
-    position: absolute; top: calc(100% + 0.4rem); right: 0; z-index: 20;
-    display: grid; grid-template-columns: repeat(4, 1.3rem); gap: 0.5rem; padding: 0.6rem;
-    background: var(--tip-bg); border: 1px solid var(--line); border-radius: 0.65rem; box-shadow: var(--tip-shadow);
-  }
-  .swatches[hidden] { display: none; }
-  .swatches button {
+  .one-dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+  .chev { width: 0.55rem; height: 0.35rem; opacity: 0.7; }
+  .sw-grid { display: grid; grid-template-columns: repeat(8, 1.3rem); justify-content: space-between; padding: 0.2rem 0.6rem 0.55rem; }
+  .sw-grid button {
     width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); transition: transform 0.15s;
   }
-  .swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text); }
+  .sw-grid button:hover { transform: scale(1.12); }
+  .sw-grid button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--tip-bg), 0 0 0 3.5px var(--text); }
+  .switch-btn { display: inline-flex; align-items: center; padding: 0.35rem 0.1rem; border: 0; background: none; cursor: pointer; }
   .seg { display: inline-flex; background: var(--ctl); border-radius: 0.5rem; padding: 0.15rem; }
   .seg button {
     font: inherit; color: var(--muted); background: transparent; border: 0; border-radius: 0.375rem;
@@ -77,7 +76,7 @@
   .grid { display: grid; grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr) minmax(23rem, 25rem); }
   .hl { background-color: var(--hl); }
 
-  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); position: relative; margin-bottom: 0.5rem; }
+  .days { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); position: relative; margin-bottom: 0.5rem; }
   .day { text-align: center; font-size: 0.8125rem; color: var(--muted); padding: 0.35rem 0; border-radius: 0.5rem; }
   .day b { display: block; font-size: 1.125rem; font-weight: 500; color: var(--text); }
   .day.today { background: var(--today); }
@@ -94,9 +93,9 @@
   .lane {
     position: relative; min-height: 4rem; border-top: 1px solid var(--line);
     background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px);
-    background-size: calc(100% / 7) 100%;
+    background-size: calc(100% / var(--days)) 100%;
   }
-  .lane .todaycol { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% / 7); background: var(--today); }
+  .lane .todaycol { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% / var(--days)); background: var(--today); }
   .bar { position: absolute; border-radius: 0.3rem; overflow: hidden; }
   .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; }
   .bar.next { border: 1.5px dashed var(--faint); background: transparent; }
@@ -136,7 +135,7 @@
   #tip {
     position: fixed; pointer-events: none; z-index: 10; background: var(--tip-bg); color: var(--text);
     border: 1px solid var(--line); border-radius: 0.75rem; box-shadow: var(--tip-shadow);
-    padding: 0.9rem 1rem 0.85rem; font-size: 0.875rem; min-width: 24rem; opacity: 0; transition: opacity 0.1s;
+    padding: 0.9rem 1rem 0.85rem; font-size: 0.875rem; min-width: 24rem; max-width: 40rem; opacity: 0; transition: opacity 0.1s;
   }
   .tt-head { display: flex; align-items: center; gap: 0.55rem; }
   .tt-head .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; }
@@ -144,6 +143,7 @@
   .tt-head .plan { color: var(--muted); margin-left: auto; padding-left: 1rem; font-size: 0.8125rem; }
   .tt-sub { color: var(--muted); font-size: 0.8125rem; margin: 0.15rem 0 0.75rem 1.25rem; }
   .tt-table { display: grid; grid-template-columns: auto 6.5rem auto auto auto; column-gap: 0.9rem; row-gap: 0.45rem; align-items: center; font-variant-numeric: tabular-nums; }
+  .tt-table > * { white-space: nowrap; }
   .tt-table .h { font-size: 0.75rem; color: var(--muted); padding-bottom: 0.15rem; border-bottom: 1px solid var(--line); }
   .tt-table .r { text-align: right; }
   .tt-table .m { color: var(--muted); }
@@ -152,6 +152,131 @@
   .mini i { display: block; height: 100%; border-radius: 0.25rem; }
   .tt-notes { margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8125rem; display: flex; flex-direction: column; gap: 0.2rem; }
   .tt-notes .warn { color: var(--warn); }
+  .tt-notes .al-line { display: flex; gap: 0.45rem; align-items: baseline; color: var(--text); }
+  .tt-notes .al-line b { font-weight: 500; }
+
+  /* ---------- alerts ---------- */
+  .al-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; flex: none; display: inline-block; }
+  .lvl-high { --al: var(--al-high); } .lvl-mid { --al: var(--al-mid); } .lvl-low { --al: var(--al-low); }
+  .al-dot { background: var(--al); }
+  .al-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.6rem; align-items: baseline; }
+  .al-item .al-dot { transform: translateY(-0.05rem); }
+  .al-title { font-weight: 500; }
+  .al-detail { color: var(--muted); font-size: 0.8125rem; }
+  .al-x { font: inherit; font-size: 1rem; line-height: 1; color: var(--faint); background: none; border: 0; cursor: pointer; padding: 0 0.1rem; }
+  .al-x:hover { color: var(--text); }
+  .al-more { font: inherit; font-size: 0.8125rem; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 0; }
+  .al-more:hover { color: var(--text); }
+
+  /* A: pop-up cards, bottom right */
+  #toasts { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 15; width: 23rem; display: flex; flex-direction: column; gap: 0.5rem; align-items: stretch; }
+  #toasts .al-item {
+    background: var(--tip-bg); border: 1px solid var(--line); border-left: 3px solid var(--al); border-radius: 0.6rem;
+    box-shadow: var(--tip-shadow); padding: 0.7rem 0.8rem 0.7rem 0.85rem; font-size: 0.875rem;
+  }
+  #toasts .al-item .al-dot { display: none; }
+  #toasts .al-item.new { animation: al-in 0.25s ease-out; }
+  #toasts .al-more { align-self: flex-end; background: var(--tip-bg); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.25rem 0.6rem; box-shadow: var(--tip-shadow); }
+  @keyframes al-in { from { opacity: 0; transform: translateY(0.5rem); } }
+
+  /* B: strip under the header */
+  #strip { background: var(--surface); border-radius: 1rem; padding: 0.4rem 1.25rem; margin-bottom: 1rem; font-size: 0.875rem; }
+  #strip .al-item { grid-template-columns: auto auto minmax(0, 1fr) auto; padding: 0.5rem 0; }
+  #strip .al-item + .al-item, #strip .al-more { border-top: 1px solid var(--line); }
+  #strip .al-more { display: block; width: 100%; text-align: left; padding: 0.45rem 0; }
+
+  /* C: marks in the rows, list behind a bell */
+  .bell-wrap { position: relative; }
+  .bell .n { font-variant-numeric: tabular-nums; }
+  .bell.has { color: var(--text); }
+  .bell .al-dot { margin-left: 0.1rem; }
+  .alert-pop {
+    position: absolute; top: calc(100% + 0.4rem); left: 0; z-index: 20; width: 24rem;
+    background: var(--tip-bg); border: 1px solid var(--line); border-radius: 0.75rem; box-shadow: var(--tip-shadow);
+    padding: 0.3rem 0.9rem; font-size: 0.875rem;
+  }
+  .alert-pop .al-item { padding: 0.6rem 0; }
+  .alert-pop .al-item + .al-item { border-top: 1px solid var(--line); }
+  .alert-pop .empty-al { color: var(--muted); padding: 0.6rem 0; }
+  .label .al-dot { margin-left: auto; width: 0.6rem; height: 0.6rem; }
+  .waste { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--al) 0 2px, transparent 2px 6px); opacity: 0.55; }
+  .hit { position: absolute; width: 2px; background: var(--al); z-index: 1; }
+  .hit::after { content: ""; position: absolute; left: -0.25rem; top: -0.3rem; border: 0.3rem solid transparent; border-top-color: var(--al); }
+
+  /* ---------- dropdown menus (Sort, Alerts) ---------- */
+  .dd { position: relative; }
+  .dd-btn {
+    font: inherit; color: var(--text); background: var(--ctl); border: 0; border-radius: 0.5rem;
+    padding: 0.4rem 0.7rem 0.4rem 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .dd-btn:hover, .dd-btn[aria-expanded="true"] { background: var(--line); }
+  .dd-btn .chev { margin-left: 0; }
+  .dd-btn .al-dot { width: 0.45rem; height: 0.45rem; }
+  .dd-menu {
+    position: absolute; top: calc(100% + 0.4rem); left: 0; z-index: 20; width: 19rem;
+    background: var(--tip-bg); border: 1px solid var(--line); border-radius: 0.75rem; box-shadow: var(--tip-shadow);
+    padding: 0.35rem; color: var(--text); font-size: 0.8125rem;
+  }
+  .dd-menu:not([hidden]) { animation: menu-in 0.14s ease-out; }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-0.25rem) scale(0.98); } }
+  .dd-menu.wide { width: 23rem; }
+  .dd-h { font-size: 0.75rem; color: var(--muted); padding: 0.5rem 0.6rem 0.35rem; }
+  .dd-sep { height: 1px; background: var(--line); margin: 0.35rem 0.25rem; }
+  .dd-menu .seg { display: flex; margin: 0 0.35rem 0.35rem; }
+  .dd-menu .seg button { flex: 1; }
+  .opt {
+    display: grid; grid-template-columns: 1rem minmax(0, 1fr); column-gap: 0.5rem; align-items: center; width: 100%;
+    text-align: left; font: inherit; color: inherit; background: none; border: 0; border-radius: 0.5rem; padding: 0.45rem 0.6rem; cursor: pointer;
+  }
+  .opt:hover { background: var(--hl); }
+  .opt small { grid-column: 2; color: var(--muted); font-size: 0.75rem; line-height: 1.35; }
+  .opt .ck { grid-row: span 2; width: 1rem; height: 1rem; visibility: hidden; }
+  .opt[aria-checked="true"] .ck { visibility: visible; }
+  .opt.kind { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; }
+  .opt.kind small { grid-column: 1; }
+  .opt.kind .switch { grid-column: 2; grid-row: 1 / span 2; }
+  #alert-kinds.dim { opacity: 0.5; }
+  .switch { position: relative; width: 1.75rem; height: 1rem; border-radius: 1rem; background: var(--track); transition: background 0.2s; }
+  .switch::after {
+    content: ""; position: absolute; top: 0.125rem; left: 0.125rem; width: 0.75rem; height: 0.75rem; border-radius: 50%;
+    background: var(--ctl-on); box-shadow: 0 1px 2px var(--ctl-on-shadow); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  [aria-checked="true"] > .switch { background: var(--text); }
+  [aria-checked="true"] > .switch::after { transform: translateX(0.75rem); background: var(--surface); }
+
+  /* ---------- theme toggle: the sun's rays fold away and a shadow slides over it to make a moon ---------- */
+  .theme-btn {
+    width: 2.15rem; height: 2.15rem; padding: 0; border: 0; border-radius: 0.6rem; cursor: pointer;
+    background: var(--ctl); color: var(--text); display: grid; place-items: center;
+  }
+  .theme-btn:hover { background: var(--line); }
+  .theme-btn svg { width: 1.25rem; height: 1.25rem; overflow: visible; transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .theme-btn .core { transform-box: fill-box; transform-origin: center; transform: scale(0.55); transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .theme-btn .cut { transform: translate(9px, -9px); transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1); }
+  .theme-btn .rays { transform-origin: 12px 12px; transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s; }
+  .theme-btn .stars circle { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  :root:not([data-theme="dark"]) .theme-btn:hover .rays { transform: rotate(45deg); }
+  [data-theme="dark"] .theme-btn .core { transform: none; }
+  [data-theme="dark"] .theme-btn .cut { transform: none; }
+  [data-theme="dark"] .theme-btn .rays { transform: rotate(-120deg) scale(0.2); opacity: 0; }
+  [data-theme="dark"] .theme-btn .stars circle { transform: none; transition-delay: 0.3s; }
+  [data-theme="dark"] .theme-btn .stars circle + circle { transition-delay: 0.42s; }
+  [data-theme="dark"] .theme-btn:hover svg { transform: rotate(-18deg); }
+  /* the new theme spreads out from the button as a circle (see setTheme) */
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  @media (prefers-reduced-motion: reduce) {
+    .theme-btn *, .theme-btn svg { transition: none !important; }
+  }
+
+  /* ---------- manual order: drag a row by its name ---------- */
+  .label { position: relative; }
+  .grip { position: absolute; left: -1.2rem; top: 50%; width: 0.75rem; height: 1.1rem; margin-top: -0.55rem; color: var(--faint); opacity: 0; transition: opacity 0.15s; }
+  .sort-manual .label { cursor: grab; }
+  .sort-manual .label.hl .grip { opacity: 1; }
+  body.dragging, body.dragging * { cursor: grabbing !important; user-select: none; }
+  .dragged { opacity: 0.35; }
+  #drop-line { position: fixed; height: 2px; border-radius: 2px; background: var(--text); z-index: 12; pointer-events: none; }
+  #drop-line::before { content: ""; position: absolute; left: -0.3rem; top: -0.2rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; border: 2px solid var(--text); background: var(--surface); }
 </style>
 </head>
 <body>
@@ -165,58 +290,73 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg>
           <span id="refresh-label">Refresh</span>
         </button>
+        <span class="bell-wrap" id="bell-wrap" hidden>
+          <button class="refresh bell" id="bell" title="Alerts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>
+            <span class="n" id="bell-n">0</span>
+          </button>
+          <div class="alert-pop" id="alert-pop" hidden></div>
+        </span>
       </span>
     </div>
     <div class="settings">
-      <div class="setting">Rows
-        <div class="seg" data-setting="names">
-          <button data-value="machine">Machine</button><button data-value="email">Email</button><button data-value="both">Both</button>
-        </div>
-      </div>
-      <div class="setting">Show
-        <div class="seg" data-setting="show">
-          <button data-value="used">Used</button><button data-value="left">Remaining</button>
-        </div>
-      </div>
+      <div class="setting">Rows <div class="dd" id="dd-names" data-radio="names"></div></div>
+      <div class="setting">Show <div class="dd" id="dd-show" data-radio="show"></div></div>
+      <div class="setting">Limits <div class="dd" id="dd-limits"></div></div>
       <div class="setting">Time gone
-        <div class="seg" data-setting="pace">
-          <button data-value="on">On</button><button data-value="off">Off</button>
-        </div>
+        <button class="switch-btn" id="pace-btn" role="switch" title="A line in each weekly bar for how much of the week has gone"><span class="switch"></span></button>
       </div>
-      <div class="setting">Colors
-        <div class="colors-pick">
-          <div class="seg" data-setting="colors">
-            <button data-value="brand">Brand</button><button data-value="one" title="Pick a color"><i class="one-dot" id="one-dot"></i>One<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="setting">Colors <div class="dd" id="dd-colors"></div></div>
+      <div class="setting">Sort <div class="dd" id="dd-sort" data-radio="sort"></div></div>
+      <div class="setting">Alerts
+        <div class="dd" id="dd-alerts">
+          <button class="dd-btn" aria-haspopup="menu" aria-expanded="false"><span id="alerts-val"></span><svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="dd-menu wide" role="menu" hidden>
+            <div class="dd-h">Show as</div>
+            <div class="seg" data-setting="alerts">
+              <button data-value="off">Off</button><button data-value="popups">Pop-ups</button><button data-value="strip">Strip</button><button data-value="rows">In rows</button>
+            </div>
+            <div class="dd-sep"></div>
+            <div class="dd-h">Tell me when</div>
+            <div id="alert-kinds"></div>
           </div>
-          <div class="swatches" id="swatches" hidden></div>
         </div>
       </div>
-      <div class="setting">Theme
-        <div class="seg" data-setting="theme">
-          <button data-value="light">Light</button><button data-value="dark">Dark</button>
-        </div>
-      </div>
+      <button class="theme-btn" id="theme-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <mask id="moon-shadow"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><circle class="cut" cx="18.5" cy="5.5" r="7.5" fill="#000"/></mask>
+          <g mask="url(#moon-shadow)"><circle class="core" cx="12" cy="12" r="9" fill="currentColor"/></g>
+          <g class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.93 4.93l1.7 1.7M17.37 17.37l1.7 1.7M4.93 19.07l1.7-1.7M17.37 6.63l1.7-1.7"/>
+          </g>
+          <g class="stars" fill="currentColor"><circle cx="20.6" cy="9.6" r="1"/><circle cx="16.4" cy="2.6" r="0.75"/></g>
+        </svg>
+      </button>
     </div>
   </header>
 
+  <div id="strip" hidden></div>
   <div class="board">
     <div class="grid" id="grid"><div class="empty">Loading…</div></div>
     <div class="legend">
-      <span><i class="sw" style="height:0.5rem;background:var(--claude)"></i>Session (5h)</span>
+      <span id="legend-session"><i class="sw" style="height:0.5rem;background:var(--claude)"></i>Session (5h)</span>
       <span><i class="sw" style="height:0.8rem;background:var(--claude)"></i><span id="legend-strong">Weekly, used</span></span>
       <span><i class="sw" style="height:0.8rem;background:var(--claude-tint)"></i><span id="legend-tint">Weekly, remaining</span></span>
-      <span><i class="sw" style="height:0.3rem;background:var(--claude-deep)"></i>Fable</span>
-      <span><i class="sw" style="height:0.8rem;border:1.5px dashed var(--faint)"></i>Next week</span>
+      <span id="legend-scoped"><i class="sw" style="height:0.3rem;background:var(--claude-deep)"></i>Fable</span>
+      <span><i class="sw" style="height:0.8rem;border:1.5px dashed var(--faint)"></i>Last or next week</span>
       <span id="legend-pace"><i class="sw" style="height:0.8rem;width:2px;background:var(--text)"></i><span id="legend-pace-text">Time gone</span></span>
       <span><i class="sw" style="height:0.8rem;width:2px;background:var(--now)"></i>Now</span>
     </div>
   </div>
 </div>
 <div id="tip"></div>
+<div id="toasts" hidden></div>
+<div id="drop-line" hidden></div>
 
 <script>
 const DAY = 864e5;
-const DAYS = 7;
+// Today plus 7 more days: a weekly limit always resets within 7 days from now, so every reset is on screen.
+const DAYS = 8;
 const SETTINGS_KEY = 'usage-dashboard-settings';
 const PROVIDERS = { claudeAgent: 'claude', codex: 'codex', grok: 'grok' };
 
@@ -246,15 +386,35 @@ function logo(prov) {
 }
 
 // ---------- settings (remembered in this browser) ----------
+// What alerts can tell you about. Each one can be turned off in the Alerts menu.
+const ALERT_KINDS = [
+  { key: 'waste', title: 'Will go unused', desc: 'Two days or less to the reset, and 40% or more would be left at this pace', on: true },
+  { key: 'pace', title: 'Runs out early', desc: "At this week's pace a limit is empty before it resets", on: true },
+  { key: 'full', title: 'Almost empty', desc: '90% or more of a weekly limit is used', on: true },
+  { key: 'session', title: 'Session almost full', desc: '80% or more of a 5-hour session is used', on: true },
+  { key: 'first', title: 'Use this one first', desc: 'One account resets a day or more before the others of its kind', on: true },
+  { key: 'back', title: 'Fresh week', desc: 'A weekly limit reset in the last 6 hours', on: false },
+  { key: 'stale', title: 'Numbers may be old', desc: "A machine or account couldn't be refreshed", on: true },
+];
+const KIND_LABEL = Object.fromEntries(ALERT_KINDS.map((k) => [k.key, k.title]));
+const ALERT_MODES = { off: 'Off', popups: 'Pop-ups', strip: 'Strip', rows: 'In rows' };
+
 const defaults = {
   names: 'machine',
   show: 'used',
+  limits: { session: true, weekly: true, scoped: true }, // scoped = model limits like Fable
   pace: 'on',
   colors: 'brand',
   oneColor: 'slate',
+  alerts: 'off',
+  alertKinds: Object.fromEntries(ALERT_KINDS.map((k) => [k.key, k.on])),
+  sort: 'machine',
+  order: [], // row ids, for the manual order
   theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
 };
-let settings = { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
+const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+let settings = { ...defaults, ...stored, alertKinds: { ...defaults.alertKinds, ...stored.alertKinds }, limits: { ...defaults.limits, ...stored.limits } };
+const save = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 
 // "used" shows what's spent; "remaining" (stored as "left") shows what remains, in the numbers
 // and in the bars (the bar then reads like a fuel gauge).
@@ -275,8 +435,6 @@ const ONE_COLORS = {
   lagoon:   { name: 'Lagoon',   light: ['#5e8284', '#dee9e9', '#304e4f'], dark: ['#97b8ba', '#263334', '#c3d9da'] },
 };
 
-let swatchesOpen = false;
-
 function applyColors() {
   const root = document.documentElement.style;
   const one = settings.colors === 'one' ? (ONE_COLORS[settings.oneColor] ?? ONE_COLORS.slate) : null;
@@ -287,25 +445,6 @@ function applyColors() {
     } else {
       for (const v of ['', '-tint', '-deep']) root.removeProperty(`--${p}${v}`);
     }
-  }
-  const sw = document.getElementById('swatches');
-  sw.hidden = !swatchesOpen;
-  const cur = ONE_COLORS[settings.oneColor] ?? ONE_COLORS.slate;
-  document.getElementById('one-dot').style.background = cur[settings.theme === 'dark' ? 'dark' : 'light'][0];
-  sw.replaceChildren();
-  for (const [key, c] of Object.entries(ONE_COLORS)) {
-    const b = document.createElement('button');
-    b.title = c.name;
-    b.style.background = c[settings.theme === 'dark' ? 'dark' : 'light'][0];
-    b.setAttribute('aria-label', c.name);
-    b.setAttribute('aria-pressed', String(settings.oneColor === key));
-    b.addEventListener('click', () => {
-      settings.oneColor = key;
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      applySettings();
-      render();
-    });
-    sw.appendChild(b);
   }
 }
 
@@ -321,31 +460,210 @@ function applySettings() {
   document.getElementById('legend-strong').textContent = remaining ? 'Weekly, remaining' : 'Weekly, used';
   document.getElementById('legend-tint').textContent = remaining ? 'Weekly, used' : 'Weekly, remaining';
   document.getElementById('legend-pace-text').textContent = remaining ? 'Time remaining' : 'Time gone';
-  document.getElementById('legend-pace').style.display = settings.pace === 'on' ? '' : 'none';
+  document.getElementById('legend-pace').style.display = settings.pace === 'on' && settings.limits.weekly ? '' : 'none';
+  document.getElementById('legend-session').style.display = settings.limits.session ? '' : 'none';
+  document.getElementById('legend-strong').parentElement.style.display = settings.limits.weekly ? '' : 'none';
+  document.getElementById('legend-tint').parentElement.style.display = settings.limits.weekly ? '' : 'none';
+  document.getElementById('legend-scoped').style.display = settings.limits.scoped ? '' : 'none';
+
+  const dark = settings.theme === 'dark';
+  const themeBtn = document.getElementById('theme-btn');
+  themeBtn.title = dark ? 'Switch to light' : 'Switch to dark';
+  themeBtn.setAttribute('aria-label', themeBtn.title);
+
+  // the compact controls: each dropdown button shows its current choice
+  for (const [key, opts] of Object.entries(RADIOS)) {
+    const dd = document.getElementById(`dd-${key}`);
+    dd.querySelector('.dd-val').textContent = (opts.find((o) => o[0] === settings[key]) ?? opts[0])[1];
+    dd.querySelectorAll('[data-value]').forEach((b) => b.setAttribute('aria-checked', String(settings[key] === b.dataset.value)));
+  }
+  const on = LIMITS.filter((l) => settings.limits[l.key]);
+  document.querySelector('#dd-limits .dd-val').textContent = on.length === LIMITS.length ? 'All' : on.map((l) => l.short).join(', ');
+  document.querySelectorAll('#dd-limits [data-limit]').forEach((b) => b.setAttribute('aria-checked', String(!!settings.limits[b.dataset.limit])));
+  document.getElementById('pace-btn').setAttribute('aria-checked', String(settings.pace === 'on'));
+  const shade = dark ? 'dark' : 'light';
+  const colorVal = document.querySelector('#dd-colors .dd-val');
+  colorVal.replaceChildren();
+  if (settings.colors === 'one') {
+    const c = ONE_COLORS[settings.oneColor] ?? ONE_COLORS.slate;
+    colorVal.append(el('i', 'one-dot', { background: c[shade][0], marginRight: '0.4rem' }), c.name);
+  } else colorVal.textContent = 'Brand';
+  document.querySelector('#dd-colors [data-value="brand"]').setAttribute('aria-checked', String(settings.colors !== 'one'));
+  document.querySelectorAll('#dd-colors .sw-grid button').forEach((b) => {
+    b.style.background = ONE_COLORS[b.dataset.color][shade][0];
+    b.setAttribute('aria-pressed', String(settings.colors === 'one' && settings.oneColor === b.dataset.color));
+  });
+  document.getElementById('grid').classList.toggle('sort-manual', settings.sort === 'manual');
+
+  document.getElementById('alerts-val').textContent = ALERT_MODES[settings.alerts] ?? 'Off';
+  const kinds = document.getElementById('alert-kinds');
+  kinds.classList.toggle('dim', settings.alerts === 'off');
+  kinds.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-checked', String(!!settings.alertKinds[b.dataset.kind])));
 }
+
+// the alert kinds, as switches in the Alerts menu
+for (const k of ALERT_KINDS) {
+  const b = el('button', 'opt kind');
+  b.setAttribute('role', 'menuitemcheckbox');
+  b.dataset.kind = k.key;
+  b.append(el('span', null, null, k.title), el('small', null, null, k.desc), el('span', 'switch'));
+  b.addEventListener('click', () => {
+    settings.alertKinds[k.key] = !settings.alertKinds[k.key];
+    save(); applySettings(); render();
+  });
+  document.getElementById('alert-kinds').appendChild(b);
+}
+
+// ---------- compact controls ----------
+const RADIOS = {
+  names: [['machine', 'Machine', 'The machine it runs on'], ['email', 'Email', 'The account it is signed in with'], ['both', 'Both', 'Machine and email']],
+  show: [['used', 'Used', 'How much of each limit is spent'], ['left', 'Remaining', 'How much is left: the bars read like a fuel gauge']],
+  sort: [['machine', 'By machine', 'In the order the machines are set up'], ['resets', 'Resets first', 'The week that ends soonest on top'], ['manual', 'Manual', 'Drag a row by its name to move it']],
+};
+const LIMITS = [
+  { key: 'session', short: '5h', title: '5-hour session', desc: 'Starts when you start working' },
+  { key: 'weekly', short: 'Weekly', title: 'Weekly', desc: 'The limit for the whole week' },
+  { key: 'scoped', short: 'Fable', title: 'Fable', desc: 'The weekly limit for the Fable model' },
+];
+const CHEV = '<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHECK = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// a dropdown button that shows the current choice, and its (empty) menu
+function menuShell(id) {
+  const dd = document.getElementById(id);
+  const btn = el('button', 'dd-btn');
+  btn.setAttribute('aria-haspopup', 'menu');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = `<span class="dd-val"></span>${CHEV}`;
+  const menu = el('div', 'dd-menu');
+  menu.setAttribute('role', 'menu');
+  menu.hidden = true;
+  dd.append(btn, menu);
+  return menu;
+}
+function radioOption(value, title, desc, onPick) {
+  const b = el('button', 'opt');
+  b.setAttribute('role', 'menuitemradio');
+  b.dataset.value = value;
+  b.innerHTML = CHECK;
+  b.append(el('span', null, null, title), el('small', null, null, desc));
+  b.addEventListener('click', onPick);
+  return b;
+}
+
+for (const [key, opts] of Object.entries(RADIOS)) {
+  const menu = menuShell(`dd-${key}`);
+  for (const [value, title, desc] of opts) {
+    menu.appendChild(radioOption(value, title, desc, () => {
+      // the manual order starts from what is on screen now
+      if (key === 'sort' && value === 'manual' && !settings.order.length) settings.order = currentOrder();
+      settings[key] = value;
+      save(); applySettings();
+      if (key === 'sort') renderAnimated(); else render();
+      setMenu(null);
+    }));
+  }
+}
+
+{ // Limits: switches that can be on together; one always stays on
+  const menu = menuShell('dd-limits');
+  menu.appendChild(el('div', 'dd-h', null, 'Show in the bars and the summary'));
+  for (const l of LIMITS) {
+    const b = el('button', 'opt kind');
+    b.setAttribute('role', 'menuitemcheckbox');
+    b.dataset.limit = l.key;
+    b.append(el('span', null, null, l.title), el('small', null, null, l.desc), el('span', 'switch'));
+    b.addEventListener('click', () => {
+      const next = { ...settings.limits, [l.key]: !settings.limits[l.key] };
+      if (!Object.values(next).some(Boolean)) return;
+      settings.limits = next;
+      save(); applySettings(); render();
+    });
+    menu.appendChild(b);
+  }
+}
+
+{ // Colors: each service in its brand color, or all in one calm color
+  const menu = menuShell('dd-colors');
+  menu.appendChild(radioOption('brand', 'Brand', 'Each service in its own color', () => {
+    settings.colors = 'brand';
+    save(); applySettings(); render(); setMenu(null);
+  }));
+  menu.appendChild(el('div', 'dd-sep'));
+  menu.appendChild(el('div', 'dd-h', null, 'One color for all'));
+  const grid = el('div', 'sw-grid');
+  for (const [key, c] of Object.entries(ONE_COLORS)) {
+    const b = el('button');
+    b.dataset.color = key;
+    b.title = c.name;
+    b.setAttribute('aria-label', c.name);
+    b.addEventListener('click', () => {
+      settings.colors = 'one'; settings.oneColor = key;
+      save(); applySettings(); render();
+    });
+    grid.appendChild(b);
+  }
+  menu.appendChild(grid);
+}
+
+document.getElementById('pace-btn').addEventListener('click', () => {
+  settings.pace = settings.pace === 'on' ? 'off' : 'on';
+  save(); applySettings(); render();
+});
+
+// dropdown menus: one open at a time, closed by a click elsewhere or Escape
+let openMenu = null;
+function setMenu(id) {
+  openMenu = id;
+  document.querySelectorAll('.dd').forEach((d) => {
+    const menu = d.querySelector('.dd-menu');
+    menu.hidden = d.id !== id;
+    d.querySelector('.dd-btn').setAttribute('aria-expanded', String(d.id === id));
+    if (menu.hidden) return;
+    // open towards the side with room: under the button's left edge, or its right edge near the window's end
+    Object.assign(menu.style, { left: '0', right: 'auto' });
+    if (menu.getBoundingClientRect().right > innerWidth - 8) Object.assign(menu.style, { left: 'auto', right: '0' });
+  });
+}
+document.querySelectorAll('.dd-btn').forEach((b) => b.addEventListener('click', () => {
+  const id = b.closest('.dd').id;
+  setMenu(openMenu === id ? null : id);
+}));
+document.addEventListener('click', (e) => {
+  if (openMenu && e.target.isConnected && !e.target.closest('.dd')) setMenu(null);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openMenu) setMenu(null); });
+
+// The new theme grows out of the button as a circle, where the browser can do that.
+function setTheme(theme, from) {
+  const apply = () => { settings.theme = theme; save(); applySettings(); render(); };
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+  const r = from.getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(apply).ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
+    );
+  });
+}
+document.getElementById('theme-btn').addEventListener('click', (e) => {
+  setTheme(settings.theme === 'dark' ? 'light' : 'dark', e.currentTarget);
+});
 document.querySelectorAll('.seg').forEach((seg) => {
   seg.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    // "One" opens the color picker; clicking it again closes it. "Brand" closes it.
-    if (seg.dataset.setting === 'colors') swatchesOpen = b.dataset.value === 'one' && !(settings.colors === 'one' && swatchesOpen);
     settings[seg.dataset.setting] = b.dataset.value;
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    save();
     applySettings();
     render();
   });
 });
 applySettings();
 
-// close the color picker on a click elsewhere or Escape
-document.addEventListener('click', (e) => {
-  if (!swatchesOpen || !e.target.isConnected || e.target.closest('.colors-pick')) return;
-  swatchesOpen = false;
-  applyColors();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && swatchesOpen) { swatchesOpen = false; applyColors(); }
-});
 
 // ---------- data ----------
 let data = null;
@@ -435,6 +753,220 @@ function splitWindows(windows) {
   return { session, main, scoped };
 }
 
+// ---------- alerts ----------
+// Each limit is judged by its pace: how much has been used per hour so far this week, and where
+// that pace ends up at the reset. Pace is only trusted after 12 hours of the week, so one busy
+// evening early on doesn't set off alarms.
+const H = 36e5;
+const LEVEL_RANK = { high: 3, mid: 2, low: 1 };
+const DISMISS_KEY = 'usage-dashboard-dismissed';
+let dismissed = JSON.parse(localStorage.getItem(DISMISS_KEY) || '{}');
+
+function project(wk, now) {
+  const elapsed = now - wk.start;
+  const left = wk.reset - now;
+  const trusted = !wk.fresh && elapsed >= 12 * H;
+  const rate = trusted ? wk.used / elapsed : 0; // percent per ms
+  const projected = Math.min(100, wk.used + rate * left);
+  const hitAt = rate > 0 ? now + (100 - wk.used) / rate : Infinity;
+  return { left, trusted, rate, projected, leftover: Math.max(0, 100 - projected), hitAt };
+}
+
+// A budget you can act on: "about 14% a day", or "about 11% an hour" in the last day.
+function budget(percent, ms) {
+  if (ms >= DAY) return `about ${Math.max(1, Math.round(percent / (ms / DAY)))}% a day`;
+  return `about ${Math.max(1, Math.round(percent / Math.max(1, ms / H)))}% an hour`;
+}
+
+function buildAlerts(rows, now) {
+  const out = [];
+  const add = (r, kind, level, title, detail, reset, extra = {}) =>
+    out.push({ key: `${kind}:${r.rowId}:${extra.limit ?? 'week'}:${level}:${reset ?? ''}`, kind, level, rowId: r.rowId, prov: r.prov, title, detail, reset, main: true, ...extra });
+  const leftOf = (o) => 100 - (o.wk.fresh ? 0 : o.wk.used);
+
+  // where to move work: the other account of the same kind with the most left this week,
+  // if it is reachable and its 5-hour session isn't nearly full
+  const switchTo = (r) => {
+    let best = null;
+    for (const o of rows) {
+      if (o === r || o.prov !== r.prov || !o.wk || o.m.status === 'offline') continue;
+      if (leftOf(o) < 25 || (o.sessionActive && (o.session.usedPercent ?? 0) >= 80)) continue;
+      if (!best || leftOf(o) > leftOf(best)) best = o;
+    }
+    return best && { name: best.m.name, left: Math.round(leftOf(best)) };
+  };
+
+  for (const r of rows) {
+    const who = `${r.provName} · ${r.m.name}`;
+    // can't trust the numbers
+    if (r.m.status === 'offline') {
+      add(r, 'stale', 'mid', `Can't reach ${r.m.name}`, `${r.provName} numbers are from ${r.m.lastSuccessAt ? at(Date.parse(r.m.lastSuccessAt)) : 'earlier'}.`, null);
+      continue;
+    }
+    if (r.m.status !== 'ok' || r.a.error) add(r, 'stale', 'low', `Couldn't refresh ${who}`, 'These numbers may be old.', null);
+
+    const alt = switchTo(r);
+    const wk = r.wk;
+    if (wk && now - wk.start < 6 * H) {
+      add(r, 'back', 'low', `${who} has a fresh week`,
+        `It reset ${at(wk.start)}, so ${Math.round(leftOf(r))}% is free until ${at(wk.reset)}.`, wk.reset);
+    }
+
+    // the weekly limit, then model limits like Fable (only when the weekly one says nothing)
+    const limits = [{ w: wk, name: null }, ...r.scopedNow.map((w) => ({ w, name: shortName(w.label) }))];
+    for (const { w, name } of limits) {
+      if (!w || w.fresh) continue;
+      if (name && out.some((x) => x.rowId === r.rowId && x.main && (x.kind === 'full' || x.kind === 'pace'))) continue;
+      const p = project(w, now);
+      const label = name ? `${r.provName} ${name} · ${r.m.name}` : who;
+      const extra = { limit: name ?? 'week', main: !name };
+      const leftNow = 100 - w.used;
+      if (w.used >= 90) {
+        add(r, 'full', 'high', `${label}: ${Math.round(leftNow)}% left`,
+          `Full again in ${until(p.left)}, ${at(w.reset)}.${alt ? ` Switch to ${alt.name}, it has ${alt.left}% left.` : ''}`, w.reset, extra);
+      } else if (w.used >= 50 && p.hitAt < w.reset - H) {
+        add(r, 'pace', p.hitAt - now < DAY ? 'high' : 'mid', `${label} will run out early`,
+          `At this week's pace it's empty ${at(p.hitAt)}, ${until(w.reset - p.hitAt)} before the reset. To make it last, keep to ${budget(leftNow, p.left)}.${alt ? ` Or move work to ${alt.name} (${alt.left}% left).` : ''}`,
+          w.reset, { ...extra, hitAt: p.hitAt });
+      }
+      // use it or lose it: close to the reset, and a big part would be left over
+      if (!name && p.left <= 48 * H && p.leftover >= 40) {
+        const level = p.left <= 12 * H ? 'high' : p.left <= DAY ? 'mid' : 'low';
+        add(r, 'waste', level, `${who}: ${Math.round(p.leftover)}% will go unused`,
+          `${Math.round(leftNow)}% left and it resets in ${until(p.left)}, ${at(w.reset)}. To use it all: ${budget(leftNow, p.left)}.`,
+          w.reset, { leftover: p.leftover, projected: p.projected });
+      }
+    }
+
+    // the 5-hour session is almost full
+    if (r.sessionActive && (r.session.usedPercent ?? 0) >= 80) {
+      const u = r.session.usedPercent;
+      add(r, 'session', u >= 95 ? 'high' : 'mid', `${who}: 5-hour session ${Math.round(u)}% used`,
+        `It frees up in ${until(r.sessionEnd - now)}, at ${fmtTime.format(new Date(r.sessionEnd))}.${alt ? ` ${alt.name} has room now.` : ''}`, r.sessionEnd, { limit: 'session' });
+    }
+  }
+
+  // with several accounts of one kind: use the one that resets first, while it has room
+  const on = settings.alertKinds;
+  const byProv = new Map();
+  for (const r of rows) {
+    if (!r.wk || r.m.status === 'offline' || leftOf(r) < 25) continue;
+    if (!byProv.has(r.prov)) byProv.set(r.prov, []);
+    byProv.get(r.prov).push(r);
+  }
+  for (const list of byProv.values()) {
+    if (list.length < 2) continue;
+    list.sort((x, y) => x.wk.reset - y.wk.reset);
+    const [first, next] = list;
+    const gap = next.wk.reset - first.wk.reset;
+    if (gap < DAY) continue;
+    const waste = on.waste && out.find((x) => x.kind === 'waste' && x.rowId === first.rowId);
+    if (waste) { waste.detail += ` Use it before your other ${first.provName} accounts.`; continue; }
+    add(first, 'first', 'low', `Use ${first.provName} on ${first.m.name} first`,
+      `${Math.round(leftOf(first))}% left, and it resets ${until(gap)} before ${next.m.name}. To use it all: ${budget(leftOf(first), first.wk.reset - now)}.`, first.wk.reset);
+  }
+
+  // forget closed alerts whose time has passed, then hide the closed ones and the kinds turned off
+  for (const [k, exp] of Object.entries(dismissed)) if (exp < now) delete dismissed[k];
+  localStorage.setItem(DISMISS_KEY, JSON.stringify(dismissed));
+  return out
+    .filter((x) => on[x.kind] && !dismissed[x.key])
+    .sort((x, y) => LEVEL_RANK[y.level] - LEVEL_RANK[x.level] || (x.reset ?? Infinity) - (y.reset ?? Infinity));
+}
+
+function dismissAlert(alert) {
+  dismissed[alert.key] = alert.reset ?? Date.now() + DAY;
+  localStorage.setItem(DISMISS_KEY, JSON.stringify(dismissed));
+  render();
+}
+
+function alertItem(x, { closable = true, isNew = false } = {}) {
+  const item = el('div', `al-item lvl-${x.level}${isNew ? ' new' : ''}`);
+  const text = el('div');
+  text.append(el('div', 'al-title', null, x.title), el('div', 'al-detail', null, x.detail));
+  item.append(el('span', 'al-dot'), text);
+  if (closable) {
+    const b = el('button', 'al-x', null, '×');
+    b.title = 'Close until something changes';
+    b.setAttribute('aria-label', 'Close alert');
+    b.addEventListener('click', (e) => { e.stopPropagation(); dismissAlert(x); });
+    item.appendChild(b);
+  }
+  return item;
+}
+
+let alertsExpanded = false;
+let alertPopOpen = false;
+const seenAlerts = new Set();
+
+function renderAlerts(alerts) {
+  const mode = settings.alerts;
+  const toasts = document.getElementById('toasts');
+  const strip = document.getElementById('strip');
+  const bellWrap = document.getElementById('bell-wrap');
+  toasts.hidden = strip.hidden = bellWrap.hidden = true;
+  toasts.replaceChildren(); strip.replaceChildren();
+  if (mode === 'off') return;
+
+  const more = (n) => {
+    const b = el('button', 'al-more', null, alertsExpanded ? 'Show fewer' : `+${n} more`);
+    b.addEventListener('click', () => { alertsExpanded = !alertsExpanded; render(); });
+    return b;
+  };
+
+  if (mode === 'popups' && alerts.length) {
+    const shownList = alertsExpanded ? alerts : alerts.slice(0, 3);
+    for (const x of shownList) toasts.appendChild(alertItem(x, { isNew: !seenAlerts.has(x.key) }));
+    if (alerts.length > 3) toasts.appendChild(more(alerts.length - 3));
+    toasts.hidden = false;
+  }
+
+  if (mode === 'strip' && alerts.length) {
+    const shownList = alertsExpanded ? alerts : alerts.slice(0, 2);
+    for (const x of shownList) {
+      const item = el('div', `al-item lvl-${x.level}`);
+      const b = el('button', 'al-x', null, '×');
+      b.title = 'Close until something changes';
+      b.setAttribute('aria-label', 'Close alert');
+      b.addEventListener('click', () => dismissAlert(x));
+      item.append(el('span', 'al-dot'), el('span', 'al-title', null, x.title), el('span', 'al-detail', null, x.detail), b);
+      strip.appendChild(item);
+    }
+    if (alerts.length > 2) strip.appendChild(more(alerts.length - 2));
+    strip.hidden = false;
+  }
+
+  if (mode === 'rows') {
+    bellWrap.hidden = false;
+    const bell = document.getElementById('bell');
+    document.getElementById('bell-n').textContent = alerts.length;
+    bell.classList.toggle('has', alerts.length > 0);
+    bell.querySelector('.al-dot')?.remove();
+    if (alerts.length) bell.appendChild(el('span', `al-dot lvl-${alerts[0].level}`));
+    const pop = document.getElementById('alert-pop');
+    pop.hidden = !alertPopOpen;
+    pop.replaceChildren();
+    if (!alerts.length) pop.appendChild(el('div', 'empty-al', null, 'Nothing needs your attention.'));
+    for (const x of alerts) pop.appendChild(alertItem(x));
+  }
+
+  for (const x of alerts) seenAlerts.add(x.key);
+}
+
+document.getElementById('bell').addEventListener('click', (e) => {
+  e.stopPropagation();
+  alertPopOpen = !alertPopOpen;
+  document.getElementById('alert-pop').hidden = !alertPopOpen;
+});
+document.addEventListener('click', (e) => {
+  if (!alertPopOpen || !e.target.isConnected || e.target.closest('.bell-wrap')) return;
+  alertPopOpen = false;
+  document.getElementById('alert-pop').hidden = true;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && alertPopOpen) { alertPopOpen = false; document.getElementById('alert-pop').hidden = true; }
+});
+
 // ---------- drawing ----------
 function el(tag, cls, style, text) {
   const e = document.createElement(tag);
@@ -452,12 +984,56 @@ const fillWidth = (usedPercent, min) => {
 // Tooltip content per row, built when the row is hovered.
 const rowTips = new Map();
 
+// Row order: as the machines come, the week that ends soonest first, or the order dragged by hand.
+function sortRows(infos) {
+  const list = infos.map((r, i) => ({ r, i }));
+  if (settings.sort === 'resets') {
+    list.sort((x, y) => (x.r.wk?.reset ?? Infinity) - (y.r.wk?.reset ?? Infinity) || x.i - y.i);
+  } else if (settings.sort === 'manual') {
+    const rank = (id) => { const k = settings.order.indexOf(id); return k < 0 ? Infinity : k; };
+    list.sort((x, y) => rank(x.r.rowId) - rank(y.r.rowId) || x.i - y.i);
+  }
+  return list.map((x) => x.r);
+}
+const currentOrder = () => [...document.querySelectorAll('#grid .label[data-row]')].map((l) => l.dataset.row);
+
+// Redraw, and let rows that changed place slide to it.
+function renderAnimated() {
+  const tops = () => new Map([...document.querySelectorAll('#grid .label[data-row]')].map((l) => [l.dataset.row, l.getBoundingClientRect().top]));
+  const before = tops();
+  render();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const after = tops();
+  for (const cell of document.querySelectorAll('#grid [data-row]')) {
+    const d = (before.get(cell.dataset.row) ?? after.get(cell.dataset.row)) - after.get(cell.dataset.row);
+    if (d) cell.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+  }
+}
+
+let drag = null;
+let renderWaiting = false;
+
 function render() {
+  if (drag?.moved) { renderWaiting = true; return; } // don't pull the rows away mid-drag
   const now = Date.now();
   const start = startOfToday();
   const span = DAYS * DAY;
   const pos = (t) => ((t - start) / span) * 100;
   const clamp = (v) => Math.max(0, Math.min(100, v));
+  // One weekly window on the lane: the end of last week if the week started after midnight today
+  // (dashed), this week, then the weeks after it (dashed). A dashed box needs 4 hours of room,
+  // or it would only be a hairline.
+  const minBox = pos(start + 4 * H);
+  const weekBoxes = (w, cls, style = {}, dashed = {}) => {
+    const from = pos(w.start) >= minBox ? clamp(pos(w.start)) : 0;
+    const boxes = [];
+    if (from) boxes.push(el('div', `${cls} next`, { left: '0%', width: `calc(${from}% - 2px)`, ...dashed }));
+    const cur = el('div', `${cls} tint`, { left: from ? `calc(${from}% + 2px)` : '0%', width: `calc(${clamp(pos(w.reset)) - from}% - ${from ? 4 : 2}px)`, ...style });
+    for (let t = w.reset; pos(t) < 100 - minBox; t += w.dur) {
+      boxes.push(el('div', `${cls} next`, { left: `calc(${pos(t)}% + 2px)`, width: `calc(${clamp(pos(t + w.dur)) - pos(t)}% - 4px)`, ...dashed }));
+    }
+    return { cur, boxes };
+  };
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
   rowTips.clear();
@@ -493,27 +1069,41 @@ function render() {
   if (!rows.length) {
     const e = el('div', 'empty', { gridColumn: '1 / -1' }, data ? 'No subscriptions with usage limits found.' : 'No data yet. Press Refresh.');
     grid.appendChild(e);
+    renderAlerts([]);
     return;
   }
 
-  for (const { m, a } of rows) {
-    const prov = PROVIDERS[a.driver] ?? 'claude';
-    const provName = a.provider ?? a.driver;
+  // everything about each row, worked out once, then alerts across all rows
+  const infos = rows.map(({ m, a }) => {
     const { session, main, scoped } = splitWindows(a.windows);
     const sessionEnd = session?.resetsAt ? roundMin(Date.parse(session.resetsAt)) : 0;
-    const sessionActive = sessionEnd > now;
-    const wk = windowNow(main, now);
-    const scopedNow = scoped.map((w) => windowNow(w, now)).filter(Boolean);
+    return {
+      m, a, session, scoped, sessionEnd,
+      prov: PROVIDERS[a.driver] ?? 'claude',
+      provName: a.provider ?? a.driver,
+      rowId: `${m.id}:${a.driver}`,
+      sessionActive: sessionEnd > now,
+      wk: windowNow(main, now),
+      scopedNow: scoped.map((w) => windowNow(w, now)).filter(Boolean),
+    };
+  });
+  const alerts = settings.alerts === 'off' ? [] : buildAlerts(infos, now);
+  renderAlerts(alerts);
+  const inRows = settings.alerts === 'rows';
 
-    // the limits of this row, used by the summary column and the tooltip
+  for (const { m, a, prov, provName, session, scopedNow, sessionEnd, sessionActive, wk, rowId } of sortRows(infos)) {
+    const rowAlerts = alerts.filter((x) => x.rowId === rowId);
+
+    // the limits of this row, used by the summary column and the tooltip (which always shows all of them)
+    const show = settings.limits;
     const limits = [];
     if (session) {
       limits.push(sessionActive
-        ? { short: '5h', name: 'Session (5h)', used: session.usedPercent ?? 0, reset: sessionEnd }
-        : { short: '5h', name: 'Session (5h)', idle: true });
+        ? { kind: 'session', short: '5h', name: 'Session (5h)', used: session.usedPercent ?? 0, reset: sessionEnd }
+        : { kind: 'session', short: '5h', name: 'Session (5h)', idle: true });
     }
-    if (wk) limits.push({ short: 'Week', name: 'Weekly', used: wk.fresh ? null : wk.used, reset: wk.reset, gone: (now - wk.start) / wk.dur });
-    for (const s of scopedNow) limits.push({ short: shortName(s.label), name: shortName(s.label), used: s.fresh ? null : s.used, reset: s.reset });
+    if (wk) limits.push({ kind: 'weekly', short: 'Week', name: 'Weekly', used: wk.fresh ? null : wk.used, reset: wk.reset, gone: (now - wk.start) / wk.dur });
+    for (const s of scopedNow) limits.push({ kind: 'scoped', short: shortName(s.label), name: shortName(s.label), used: s.fresh ? null : s.used, reset: s.reset });
 
     // label
     const label = el('div', `label ${prov}`);
@@ -523,7 +1113,14 @@ function render() {
     const txt = el('div', 'txt');
     txt.append(el('div', 'prov', null, provName), el('div', 'sub', null, name));
     label.append(logo(prov), txt);
-    if (m.status !== 'ok' || a.error) label.appendChild(el('span', 'flag'));
+    if (settings.sort === 'manual') {
+      const grip = el('span', 'grip');
+      grip.innerHTML = '<svg viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="3" r="1.4"/><circle cx="8.5" cy="3" r="1.4"/><circle cx="3.5" cy="9" r="1.4"/><circle cx="8.5" cy="9" r="1.4"/><circle cx="3.5" cy="15" r="1.4"/><circle cx="8.5" cy="15" r="1.4"/></svg>';
+      label.appendChild(grip);
+      label.title = 'Drag to move';
+    }
+    if (inRows && rowAlerts.length) label.appendChild(el('span', `al-dot lvl-${rowAlerts[0].level}`));
+    else if (m.status !== 'ok' || a.error) label.appendChild(el('span', 'flag'));
     grid.appendChild(label);
 
     // lane
@@ -531,34 +1128,39 @@ function render() {
     lane.appendChild(el('div', 'todaycol'));
     let laneHeight = 3.2;
 
-    // weekly bar for this week, then dashed bars for the following weeks
-    if (wk) {
-      const bar = el('div', 'bar t-week tint', { left: '0%', width: `calc(${clamp(pos(wk.reset))}% - 2px)` });
+    // weekly bar for this week, dashed boxes for the weeks around it
+    if (wk && show.weekly) {
+      const { cur: bar, boxes } = weekBoxes(wk, 'bar t-week');
+      lane.append(...boxes);
       bar.appendChild(el('div', 'fill strong', { width: fillWidth(wk.used, 2) }));
       if (settings.pace === 'on') {
         const gone = clamp(((now - wk.start) / wk.dur) * 100);
         bar.appendChild(el('div', 'pace', { left: `calc(${shown(gone)}% - 1px)` }));
       }
-      lane.appendChild(bar);
-      for (let t = wk.reset; pos(t) < 100; t += wk.dur) {
-        lane.appendChild(el('div', 'bar t-week next', { left: `calc(${pos(t)}% + 2px)`, width: `calc(${clamp(pos(t + wk.dur)) - pos(t)}% - 4px)` }));
+      // "In rows" alerts: hatch the part that will go unused, mark where it runs out
+      const waste = inRows && rowAlerts.find((x) => x.kind === 'waste');
+      if (waste) {
+        const from = settings.show === 'left' ? 0 : waste.projected;
+        bar.appendChild(el('div', `waste lvl-${waste.level}`, { left: `${from}%`, width: `${waste.leftover}%` }));
       }
+      lane.appendChild(bar);
+      const early = inRows && rowAlerts.find((x) => x.kind === 'pace' && x.main);
+      if (early) lane.appendChild(el('div', `hit lvl-${early.level}`, { left: `calc(${clamp(pos(early.hitAt))}% - 1px)`, top: '1.1rem', height: '1.7rem' }));
     }
 
     // thin lines for model-specific weekly limits (Fable)
-    scopedNow.forEach((s, i) => {
-      const top = 2.85 + i * 0.6;
+    // (they move up into the weekly bar's place when that one is hidden)
+    if (show.scoped) scopedNow.forEach((s, i) => {
+      const top = (show.weekly ? 2.85 : 1.3) + i * 0.6;
       laneHeight = Math.max(laneHeight, top + 0.75);
-      const line = el('div', 'bar tint', { left: '0%', width: `calc(${clamp(pos(s.reset))}% - 2px)`, top: `${top}rem`, height: '0.35rem' });
+      const thin = { top: `${top}rem`, height: '0.35rem' };
+      const { cur: line, boxes } = weekBoxes(s, 'bar', thin, { ...thin, borderWidth: '1px' });
       line.appendChild(el('div', 'fill deep', { width: fillWidth(s.used, 2) }));
-      lane.appendChild(line);
-      for (let t = s.reset; pos(t) < 100; t += s.dur) {
-        lane.appendChild(el('div', 'bar next', { left: `calc(${pos(t)}% + 2px)`, width: `calc(${clamp(pos(t + s.dur)) - pos(t)}% - 4px)`, top: `${top}rem`, height: '0.35rem', borderWidth: '1px' }));
-      }
+      lane.append(...boxes, line);
     });
 
     // the current 5-hour session, if one is running
-    if (sessionActive) {
+    if (sessionActive && show.session) {
       const dur = (session.windowDurationMins ?? 300) * 6e4;
       const left = clamp(pos(sessionEnd - dur));
       const s = el('div', 'bar t-session tint', { left: `${left}%`, width: `max(0.6rem, ${clamp(pos(sessionEnd)) - left}%)` });
@@ -572,7 +1174,7 @@ function render() {
 
     // summary column: the same numbers, readable without hovering
     const sum = el('div', `sum ${prov}`);
-    for (const l of limits) {
+    for (const l of limits.filter((x) => show[x.kind])) {
       const row = el('div', 'sum-row');
       row.append(
         el('span', 'sum-name', null, l.short),
@@ -585,8 +1187,7 @@ function render() {
     grid.appendChild(sum);
 
     // one tooltip for the whole row
-    const rowId = `${m.id}:${a.driver}`;
-    rowTips.set(rowId, () => buildTip({ m, a, prov, provName, limits, now }));
+    rowTips.set(rowId, () => buildTip({ m, a, prov, provName, limits, now, rowAlerts }));
     for (const cell of [label, lane, sum]) cell.dataset.row = rowId;
   }
 
@@ -594,7 +1195,7 @@ function render() {
   days.appendChild(el('div', 'now-dot', { left: `${pos(now)}%`, bottom: '-0.3rem' }));
 }
 
-function buildTip({ m, a, prov, provName, limits, now }) {
+function buildTip({ m, a, prov, provName, limits, now, rowAlerts = [] }) {
   const box = el('div', prov);
   const head = el('div', 'tt-head');
   head.append(logo(prov), el('b', null, null, provName), el('span', 'plan', null, a.plan ?? ''));
@@ -627,18 +1228,78 @@ function buildTip({ m, a, prov, provName, limits, now }) {
   } else if (m.status !== 'ok') {
     notes.push(['warn', `Couldn't refresh ${m.name}, so these numbers may be old.`]);
   }
-  if (notes.length) {
+  if (notes.length || rowAlerts.length) {
     const n = el('div', 'tt-notes');
+    for (const x of rowAlerts) {
+      const line = el('span', `al-line lvl-${x.level}`);
+      const txt = el('span');
+      txt.append(el('b', null, null, `${KIND_LABEL[x.kind]}. `), x.detail);
+      line.append(el('span', 'al-dot'), txt);
+      n.appendChild(line);
+    }
     for (const [cls, text] of notes) n.appendChild(el('span', cls, null, text));
     box.appendChild(n);
   }
   return box;
 }
 
+// ---------- manual order: drag a row by its name ----------
+const gridEl = document.getElementById('grid');
+const dropLine = document.getElementById('drop-line');
+
+gridEl.addEventListener('pointerdown', (e) => {
+  const label = e.target.closest('.label[data-row]');
+  if (settings.sort !== 'manual' || !label || e.button !== 0) return;
+  e.preventDefault();
+  drag = { id: label.dataset.row, y: e.clientY, moved: false, to: null };
+  label.setPointerCapture(e.pointerId);
+});
+addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  if (!drag.moved) {
+    if (Math.abs(e.clientY - drag.y) < 4) return;
+    drag.moved = true;
+    document.body.classList.add('dragging');
+    tip.style.opacity = 0;
+    gridEl.querySelectorAll(`[data-row="${CSS.escape(drag.id)}"]`).forEach((c) => c.classList.add('dragged'));
+  }
+  // the gap between the rows nearest the pointer
+  const labels = [...gridEl.querySelectorAll('.label[data-row]')];
+  const rects = labels.map((l) => l.getBoundingClientRect());
+  let to = rects.findIndex((r) => e.clientY < r.top + r.height / 2);
+  if (to < 0) to = labels.length;
+  drag.to = to;
+  const g = gridEl.getBoundingClientRect();
+  const y = to < rects.length ? rects[to].top : rects[rects.length - 1].bottom;
+  Object.assign(dropLine.style, { left: `${g.left}px`, width: `${g.width}px`, top: `${y - 1}px` });
+  dropLine.hidden = false;
+});
+function endDrag() {
+  if (!drag) return;
+  const { id, moved, to } = drag;
+  drag = null;
+  dropLine.hidden = true;
+  document.body.classList.remove('dragging');
+  gridEl.querySelectorAll('.dragged').forEach((c) => c.classList.remove('dragged'));
+  if (moved && to != null) {
+    const order = currentOrder();
+    const from = order.indexOf(id);
+    order.splice(from, 1);
+    order.splice(to > from ? to - 1 : to, 0, id);
+    settings.order = order;
+    save();
+    renderAnimated();
+  } else if (renderWaiting) render();
+  renderWaiting = false;
+}
+addEventListener('pointerup', endDrag);
+addEventListener('pointercancel', endDrag);
+
 // ---------- row hover: highlight + tooltip ----------
 const tip = document.getElementById('tip');
 let hoveredRow = null;
 document.addEventListener('mousemove', (e) => {
+  if (drag?.moved) return;
   const cell = e.target.closest('[data-row]');
   const id = cell?.dataset.row ?? null;
   if (id !== hoveredRow) {
