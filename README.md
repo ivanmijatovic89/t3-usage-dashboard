@@ -2,9 +2,11 @@
 
 A web page that shows the usage limits of every Claude and Codex subscription you use through [T3 Code](https://github.com/pingdotgg/t3code), across several Macs, on one timeline of the coming week.
 
-Each subscription is one row. You can see at a glance when each limit resets and how much of it is used.
+Each subscription is one row. You can see at a glance when each limit resets and how much of it is used, and optional alerts tell you when a limit is about to run out or go unused.
 
 It can also show a SuperGrok (Grok Bot) weekly limit, which T3 Code can't read (see [Grok](#grok)).
+
+It is one HTML page and two small Node scripts, with no dependencies to install.
 
 Not affiliated with T3 Code, Anthropic, OpenAI, xAI or Cursor.
 
@@ -85,6 +87,13 @@ For a machine with `"grok": true`, the collector instead asks Cursor's server fo
 - If the request fails, the row keeps its last numbers and shows why.
 
 This is an internal API, not a public one, so it may stop working at any time.
+
+## Privacy and security
+
+- **Local only:** the server listens on `127.0.0.1`, so other devices on your network can't open the page. The Refresh request also needs a custom header, so other web pages can't start a refresh.
+- **Short-lived keys:** each T3 key is read-only (`orchestration:read`), lasts 5 minutes, and is revoked as soon as the refresh is done.
+- **Nothing leaves your machines:** the collector talks only to your own Macs (over SSH) and their T3 servers. The one exception is the optional Grok row, which makes one read request to Cursor's server.
+- **Your data stays out of git:** `config.json`, `data/` and `logs/` hold your machine names, emails and usage, and are in `.gitignore`.
 
 ## Requirements
 
